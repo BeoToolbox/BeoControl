@@ -39,6 +39,11 @@ public:
         _name = deviceName;
         _onCommand = onCommand;
         _http.on("/cmd", [this] { handleCmd(); });
+        // remember why the last connect failed (shown by "wifi" while not connected)
+        WiFi.onEvent([this](arduino_event_id_t, arduino_event_info_t info) {
+            _lastReason = info.wifi_sta_disconnected.reason;
+            _lastRssi   = info.wifi_sta_disconnected.rssi;
+        }, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
         // mDNS/DHCP hostname: lowercase, '_' -> '-'  (Beo4Remote_Atom -> beo4remote-atom)
         size_t i = 0;
         for (; deviceName[i] && i < sizeof(_host) - 1; i++)
@@ -132,6 +137,9 @@ public:
         if (!_started) { reply.println("WiFi: off (no credentials)"); return; }
         if (WiFi.status() != WL_CONNECTED) {
             reply.printf("WiFi: connecting to %s\n", WiFi.SSID().c_str());
+            if (_lastReason)
+                reply.printf("WiFi: last fail %u %s  RSSI %d\n", _lastReason,
+                             WiFi.disconnectReasonName((wifi_err_reason_t)_lastReason), _lastRssi);
             return;
         }
         reply.printf("WiFi: %s  IP %s  RSSI %d  host %s.local:%u\n",
@@ -190,4 +198,6 @@ private:
     bool       _mdns    = false;
     bool       _ota     = false;
     bool       _wasUp   = false;
+    volatile uint8_t _lastReason = 0;   // wifi_err_reason_t of the last STA disconnect, 0 = none
+    volatile int8_t  _lastRssi   = 0;
 };
