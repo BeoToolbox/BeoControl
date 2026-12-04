@@ -125,8 +125,9 @@ namespace BeoControlMaui
             foreach (var r in shape.Rects)
             {
                 int Px(double v) => (int)Math.Round(v * shape.Dpr);
+                int PxIn(double v) => (int)Math.Floor(v * shape.Dpr);   // bottom edge: never include a partly covered pixel
                 int diameter = Px(r.R * 2);
-                var part = Win32.CreateRoundRectRgn(dx + Px(r.X), dy + Px(r.Y), dx + Px(r.X + r.W) + 1, dy + Px(r.Y + r.H) + 1, diameter, diameter);
+                var part = Win32.CreateRoundRectRgn(dx + Px(r.X), dy + Px(r.Y), dx + Px(r.X + r.W) + 1, dy + PxIn(r.Y + r.H), diameter, diameter);
                 if (region == IntPtr.Zero)
                 {
                     region = part;
