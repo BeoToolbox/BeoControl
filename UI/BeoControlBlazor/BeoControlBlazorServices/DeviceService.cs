@@ -223,7 +223,7 @@ public class DeviceService : IDisposable
     /// <summary>Speaker and routing state when a PC2 is connected, otherwise null.</summary>
     public Pc2Adapter.Pc2RoutingState? Pc2Routing => (_device as Pc2Adapter.Pc2Device)?.Routing;
 
-    public void UpdatePc2DefaultSource(Beoported.Pc2.Pc2DefaultSource defaultSource)
+    public void UpdatePc2DefaultSource(Pc2Adapter.Pc2DefaultSource defaultSource)
     {
         Settings.AudioSetup.DefaultSource = defaultSource;
         if (_device is Pc2Device pc2)
@@ -352,7 +352,7 @@ public class DeviceService : IDisposable
         OnStatusChanged?.Invoke(msg);
     }
 
-    private void OnPc2Store(Beoported.Pc2.AudioSetup setup) =>
+    private void OnPc2Store(Pc2Adapter.AudioSetup setup) =>
         SyncPc2AudioSetup(setup, save: true);
 
     private void PersistDevice()
@@ -365,14 +365,14 @@ public class DeviceService : IDisposable
         Settings.Save();
     }
 
-    private void SyncPc2AudioSetup(Beoported.Pc2.AudioSetup setup, bool save)
+    private void SyncPc2AudioSetup(Pc2Adapter.AudioSetup setup, bool save)
     {
         Settings.UpdateAudioSetup(setup);
         if (save)
             Settings.Save();
     }
 
-    private Beoported.Pc2.AudioSetup ToAudioSetup(AudioSetupMessage setup) => new()
+    private Pc2Adapter.AudioSetup ToAudioSetup(AudioSetupMessage setup) => new()
     {
         Volume = checked((byte)setup.Volume),
         Bass = checked((sbyte)setup.Bass),

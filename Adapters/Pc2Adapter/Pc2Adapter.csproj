@@ -8,7 +8,29 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Interfaces\BeoControlInterfaces.csproj" />
-    <ProjectReference Include="..\..\Hardware\dotnet_pc2\dotnet_pc2.csproj" />
   </ItemGroup>
+
+  <!-- MLsrvControl (and with it MLsrv): source code from the sibling repository when it is there; otherwise the DLLs
+       checked in under libs\MLsrv. -->
+  <PropertyGroup>
+    <MLsrvProject>..\..\..\MLsrv\dotnet\src\MLsrvControl\MLsrvControl.csproj</MLsrvProject>
+    <MLsrvLibs>..\..\libs\MLsrv\</MLsrvLibs>
+  </PropertyGroup>
+
+  <ItemGroup Condition="Exists('$(MLsrvProject)')">
+    <ProjectReference Include="$(MLsrvProject)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="!Exists('$(MLsrvProject)')">
+    <Reference Include="MLsrvControl" HintPath="$(MLsrvLibs)MLsrvControl.dll" />
+    <Reference Include="MLsrv" HintPath="$(MLsrvLibs)MLsrv.dll" />
+    <!-- A loose DLL does not bring its dependencies; same version as in MLsrv.csproj. -->
+    <PackageReference Include="LibUsbDotNet" Version="2.2.75" />
+  </ItemGroup>
+
+  <!-- After every build with source code copy the fresh DLLs to libs, so that they are checked in with the change. -->
+  <Target Name="CopyMLsrvToLibs" AfterTargets="Build" Condition="Exists('$(MLsrvProject)')">
+    <Copy SourceFiles="$(OutDir)MLsrvControl.dll;$(OutDir)MLsrvControl.pdb;$(OutDir)MLsrv.dll;$(OutDir)MLsrv.pdb" DestinationFolder="$(MLsrvLibs)" SkipUnchangedFiles="true" />
+  </Target>
 
 </Project>

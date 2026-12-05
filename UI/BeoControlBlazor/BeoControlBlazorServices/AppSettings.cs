@@ -1,6 +1,6 @@
 using BeoControl.Interfaces;
 using BeoControlBlazorServices;
-using Beoported.Pc2;
+using Pc2Adapter;
 
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -132,5 +132,5 @@ public class AudioSetupDto
     public sbyte Balance  { get; set; } = 0;
     public bool  Loudness { get; set; } = false;
     public byte  NodeOption { get; set; } = 0;
-    public Beoported.Pc2.Pc2DefaultSource DefaultSource { get; set; } = Beoported.Pc2.Pc2DefaultSource.None;
+    public Pc2Adapter.Pc2DefaultSource DefaultSource { get; set; } = Pc2Adapter.Pc2DefaultSource.None;
 }

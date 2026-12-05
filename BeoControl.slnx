@@ -14,9 +14,6 @@
     <Project Path="AddIns/Spotify/SpotifyBase/SpotifyBase.csproj" />
     <Project Path="AddIns/Spotify/SpotifyHost/SpotifyHost.csproj" />
   </Folder>
-  <Folder Name="/Hardware/">
-    <Project Path="Hardware/dotnet_pc2/dotnet_pc2.csproj" />
-  </Folder>
   <Folder Name="/Interfaces/">
     <Project Path="Interfaces/BeoControlInterfaces.csproj" />
   </Folder>
@@ -41,5 +38,6 @@
   </Folder>
   <Folder Name="/_solutionFolder/">
     <File Path=".github/workflows/release-maui-windows.yml" />
+    <File Path="README.md" />
   </Folder>
 </Solution>

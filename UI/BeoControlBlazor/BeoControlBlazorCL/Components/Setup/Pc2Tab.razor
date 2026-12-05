@@ -84,17 +84,17 @@ else
 
 @code {
     private static readonly int[] Pc2OptionValues = [0, 2, 4, 6];
-    private static readonly (Beoported.Pc2.Pc2DefaultSource Value, string Label)[] Pc2DefaultSources =
+    private static readonly (Pc2Adapter.Pc2DefaultSource Value, string Label)[] Pc2DefaultSources =
     [
-        (Beoported.Pc2.Pc2DefaultSource.PC, "PC"),
-        (Beoported.Pc2.Pc2DefaultSource.ML, "ML"),
-        (Beoported.Pc2.Pc2DefaultSource.None, "NONE")
+        (Pc2Adapter.Pc2DefaultSource.PC, "PC"),
+        (Pc2Adapter.Pc2DefaultSource.ML, "ML"),
+        (Pc2Adapter.Pc2DefaultSource.None, "NONE")
     ];
 
     private bool IsPc2Connected =>
         DeviceService.IsConnected && DeviceService.CurrentDevice?.Type == DeviceType.PC2;
 
-    private Beoported.Pc2.Pc2DefaultSource Pc2DefaultSource
+    private Pc2Adapter.Pc2DefaultSource Pc2DefaultSource
     {
         get => DeviceService.CurrentPc2AudioSetup.DefaultSource;
         set => DeviceService.UpdatePc2DefaultSource(value);

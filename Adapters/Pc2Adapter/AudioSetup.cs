@@ -1,4 +1,4 @@
-namespace Beoported.Pc2;
+namespace Pc2Adapter;
 
 public enum Pc2DefaultSource
 {
@@ -8,8 +8,8 @@ public enum Pc2DefaultSource
 }
 
 /// <summary>
-/// Holds the audio parameters sent via the 0xE3 mixer command:
-/// volume, bass, treble, balance, and loudness.
+/// Sound values of the PC2 as BeoControl stores them: volume, bass, treble, balance, loudness, plus the startup source.
+/// Handed to MLsrv as its start values (DefaultVolume …).
 /// </summary>
 public class AudioSetup
 {
@@ -28,9 +28,9 @@ public class AudioSetup
     /// <summary>Loudness boost on/off. Default false.</summary>
     public bool  Loudness { get; set; } = false;
 
-    /// <summary>PC2 SET_NODE option value.</summary>
+    /// <summary>Former PC2 SET_NODE option of dotnet_pc2; kept for stored settings, not used with MLsrv.</summary>
     public byte NodeOption { get; set; } = 0;
 
-    /// <summary>Startup source behavior: local PC or no automatic source activation.</summary>
+    /// <summary>Startup source behavior: local PC, Masterlink, or no automatic source activation.</summary>
     public Pc2DefaultSource DefaultSource { get; set; } = Pc2DefaultSource.None;
 }

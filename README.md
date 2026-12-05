@@ -60,9 +60,9 @@ Any UI  ──→  IDevice  ──→  Adapter  ──→  Transport  ──→ 
                         │                        │
           ┌─────────────┴───────┐  ┌─────────────┴──────────┐
           │  Transport Layer    │  │    Hardware Layer      │
-          │  SerialTransport    │  │  Pc2Core (event loop)  │
-          │  BluetoothTransport │  │  Pc2Mixer (audio HW)   │
-          │  RestTransport(WiFi)│  │  Beolink (Masterlink)  │
+          │  SerialTransport    │  │  MLsrv (device layer)  │
+          │  BluetoothTransport │  │  LibUsbDotNet          │
+          │  RestTransport(WiFi)│  │  WinUSB / libusb       │
           └──┬──────────────┬───┘  └───────────┬────────────┘
              │              │                  │
     ┌────────┴───┐  ┌───────┴────┐    ┌────────┴────┐
@@ -80,8 +80,7 @@ Any UI  ──→  IDevice  ──→  Adapter  ──→  Transport  ──→ 
 |---|---|
 | `Interfaces` | Core abstractions: `IDevice`, `ITransport`, `BeoCommands`, `Pc2Commands` |
 | `Adapters/Beo4Adapter` | Adapts ESP32 Beo4 (Serial, BLE or WiFi) to `IDevice` |
-| `Adapters/Pc2Adapter` | Adapts PC2 USB hardware to `IDevice` |
-| `Hardware/dotnet_pc2` | Low-level Masterlink/PC2 protocol implementation |
+| `Adapters/Pc2Adapter` | Adapts PC2 USB hardware to `IDevice` through [MLsrv](https://github.com/BeoToolbox/MLsrv) |
 | `Hardware/esp32_beo4` | ESP32 firmware (PlatformIO) for Beo4 remote emulation |
 | `AddIns/SpotifyApi/Spotify` | Shared Spotify playback integration library |
 | `AddIns/SpotifyApi/SpotifyHost` | Console host for Spotify authentication and playback control |
@@ -94,9 +93,11 @@ Any UI  ──→  IDevice  ──→  Adapter  ──→  Transport  ──→ 
 
 ### PC2 USB Gateway
 
-The PC2 is a USB device (VID `0x0CD4`, PID `0x0101`) that bridges the PC to the B&O Masterlink bus. BeoControl uses [LibUsbDotNet](https://github.com/LibUsbDotNet/LibUsbDotNet) for low-level USB communication and implements the full Masterlink telegram protocol.
+The PC2 is a USB device (VID `0x0CD4`, PID `0x0101`) that bridges the PC to the B&O Masterlink bus. BeoControl talks to it through [MLsrv](https://github.com/BeoToolbox/MLsrv), a rebuild of the Masterlink part of the original B&O `BeoIpcML.exe`; MLsrv uses [LibUsbDotNet](https://github.com/LibUsbDotNet/LibUsbDotNet) for the USB communication. The MLsrv README describes the driver setup for Windows and Linux.
 
-The PC2 implementation and Masterlink protocol knowledge is based on the work of **Herwin Jan Steehouwer** on the KPC2 project, and on [**beoported**](https://github.com/toresbe/beoported/releases) by Tore Sinding Bekkedal — a big thank you to both for reverse-engineering and documenting the PC2 and Masterlink protocol.
+If the MLsrv repository sits next to this one (`../MLsrv`), `Pc2Adapter` builds it from source and copies the fresh DLL to `libs/MLsrv`; otherwise it uses the checked-in `libs/MLsrv/MLsrv.dll`.
+
+Earlier versions of the PC2 implementation and the Masterlink protocol knowledge were based on the work of **Herwin Jan Steehouwer** on the KPC2 project, and on [**beoported**](https://github.com/toresbe/beoported/releases) by Tore Sinding Bekkedal — a big thank you to both for reverse-engineering and documenting the PC2 and Masterlink protocol.
 
 ### ESP32 Beo4 Remote
 
@@ -137,7 +138,7 @@ Installing erases the stored WiFi settings — enter them again afterwards. If a
 
 - [.NET 11 SDK](https://dotnet.microsoft.com/download)
 - A B&O Masterlink system with either:
-  - A **PC2 USB device** (connect to USB, install LibUSB driver), or
+  - A **PC2 USB device** (connect to USB; on Windows assign the WinUSB driver, see the [MLsrv README](https://github.com/BeoToolbox/MLsrv#usb-driver-setup)), or
   - An **ESP32 Beo4** device (M5 AtomS3 or Stamp S3; the firmware is installed from the app, see [Firmware from the app](#firmware-from-the-app))
 
 ### Build
