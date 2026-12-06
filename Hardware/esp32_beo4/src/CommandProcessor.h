@@ -8,10 +8,11 @@ extern WifiChannel wifiCh;   // defined in main.cpp
 extern uint8_t irTxPin;      // defined in main.cpp
 extern int8_t  irGndPin;     // defined in main.cpp
 extern char    deviceName[33]; // defined in main.cpp
+extern uint8_t bootLoopStage;  // defined in main.cpp
 
 // Release version, set by CI via PLATFORMIO_BUILD_FLAGS (-DFW_VERSION=\"1.2.3\")
 #ifndef FW_VERSION
-#define FW_VERSION "dev"
+#define FW_VERSION "dev " __DATE__ " " __TIME__   // local build: build time tells builds apart
 #endif
 
 //#define DEVICE_NAME "Beo4Remote"
@@ -135,6 +136,7 @@ static void printHelp(Channel& reply) {
     reply.println("  help   - show this message");
     reply.println("  status - show current source");
     reply.println("  version - show firmware version");
+    reply.println("  boot - last reset reason (+ loop step on a hang/crash)");
     reply.println("  wifi              - show WiFi status");
     reply.println("  wifi <ssid> <pass> - store credentials + connect");
     reply.println("  wifi off          - erase credentials, radio off");
@@ -234,6 +236,17 @@ static void processCommand(char* line, Channel& reply) {
     }
     if (strcmp(lower, "version") == 0) {
         reply.println("Version: " FW_VERSION);
+        return;
+    }
+    if (strcmp(lower, "boot") == 0) {
+        static const char* stages[] = {"idle", "serial", "ble", "wifi", "wifi cmd", "heartbeat"};
+        esp_reset_reason_t r = esp_reset_reason();
+        const char* name = r == ESP_RST_POWERON ? "power on" : r == ESP_RST_SW ? "restart" : r == ESP_RST_PANIC ? "crash"
+                         : r == ESP_RST_TASK_WDT || r == ESP_RST_INT_WDT ? "hang (watchdog)" : r == ESP_RST_BROWNOUT ? "brownout" : "other";
+        reply.printf("Boot: %s (%d)", name, (int)r);
+        if (r == ESP_RST_PANIC || r == ESP_RST_TASK_WDT || r == ESP_RST_INT_WDT)
+            reply.printf(", in %s", bootLoopStage < 6 ? stages[bootLoopStage] : "?");
+        reply.println("");
         return;
     }
     if (strncmp(lower, "txpin", 5) == 0 && (lower[5] == '\0' || lower[5] == ' ')) {

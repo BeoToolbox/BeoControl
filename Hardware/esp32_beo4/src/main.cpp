@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <esp_ota_ops.h>
+#include <esp_task_wdt.h>
 #include <Preferences.h>
 #include <optional>
 #include "IrBeo4.h"
@@ -89,6 +90,12 @@ extern "C" bool verifyRollbackLater() { return true; }   // overrides Arduino's 
 static constexpr unsigned long APP_VALID_AFTER_MS = 30000;
 static bool appValid = false;
 
+// ── Hang watchdog ─────────────────────────────────────────────────────
+// loop() not coming round for WDT_TIMEOUT_MS -> panic + reboot; the step it hung in survives ("boot" command)
+static constexpr uint32_t WDT_TIMEOUT_MS = 30000;   // ArduinoOTA.handle() blocks for a whole upload
+RTC_NOINIT_ATTR uint8_t loopStage;   // loop() step running, survives a reset
+uint8_t bootLoopStage;               // loopStage of the previous run; referenced by CommandProcessor.h
+
 static void printStartup(Channel& channel, bool irReady) {
     channel.print("===> start beo4... ");
     channel.print(deviceName);
@@ -117,6 +124,7 @@ static void pollChannel(Channel& channel, char* cmdBuf, uint8_t& cmdLen) {
 
 // ════════════════════════════════════════════════════════════════════
 void setup() {
+    bootLoopStage = loopStage;
     Serial.begin(115200);
 
     // On ESP32-S3 (USB-CDC), wait up to 3 s for a host to open the port.
@@ -161,13 +169,22 @@ if (Serial) {
     bool irReady = beo4->Begin(NULL, beo4_tx_queue) == 0;
     printStartup(serialCh, irReady);
     printStartup(btCh, irReady);
+
+    esp_task_wdt_config_t wdt = { .timeout_ms = WDT_TIMEOUT_MS, .idle_core_mask = 1 << 0, .trigger_panic = true };
+    esp_task_wdt_reconfigure(&wdt);
+    enableLoopWDT();   // loopTask resets it after every loop()
 }
 
 void loop() {
+    loopStage = 1;
     pollChannel(serialCh, serialCmdBuf, serialCmdLen);
+    loopStage = 2;
     pollChannel(btCh, btCmdBuf, btCmdLen);
+    loopStage = 3;
     wifiCh.handle();
+    loopStage = 4;
     pollChannel(wifiCh, wifiCmdBuf, wifiCmdLen);
+    loopStage = 5;
 
     // self-test passed: 30 s up, and WiFi online if configured (OTA needs it)
     if (!appValid && millis() > APP_VALID_AFTER_MS && (wifiCh.online() || !wifiCh.configured())) {
@@ -179,5 +196,5 @@ void loop() {
          lastHeartbeat = millis();
          btCh.println("HB");
      }
-
+    loopStage = 0;
 }
