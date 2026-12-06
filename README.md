@@ -95,7 +95,7 @@ Any UI  ──→  IDevice  ──→  Adapter  ──→  Transport  ──→ 
 
 The PC2 is a USB device (VID `0x0CD4`, PID `0x0101`) that bridges the PC to the B&O Masterlink bus. BeoControl talks to it through [MLsrv](https://github.com/BeoToolbox/MLsrv), a rebuild of the Masterlink part of the original B&O `BeoIpcML.exe`; MLsrv uses [LibUsbDotNet](https://github.com/LibUsbDotNet/LibUsbDotNet) for the USB communication. The MLsrv README describes the driver setup for Windows and Linux.
 
-If the MLsrv repository sits next to this one (`../MLsrv`), `Pc2Adapter` builds it from source and copies the fresh DLL to `libs/MLsrv`; otherwise it uses the checked-in `libs/MLsrv/MLsrv.dll`.
+If the MLsrv repository sits next to this one (`../MLsrv`), `Pc2Adapter` builds it from source and copies the fresh DLL to `libs/MLsrv`; otherwise it uses the checked-in `libs/MLsrv/MLsrvControl.Net.dll` and `MLsrv.Net.dll`.
 
 Earlier versions of the PC2 implementation and the Masterlink protocol knowledge were based on the work of **Herwin Jan Steehouwer** on the KPC2 project, and on [**beoported**](https://github.com/toresbe/beoported/releases) by Tore Sinding Bekkedal — a big thank you to both for reverse-engineering and documenting the PC2 and Masterlink protocol.
 

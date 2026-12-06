@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 using BeoControl.Interfaces;
 
 using MLsrv;
@@ -14,6 +16,9 @@ public sealed class Pc2Device : IDevice
 {
     // SystemConfiguration 3 = PC as ordinary Master Link node.
     private const byte SystemConfiguration = 3;
+
+    // Telegrams as the original shows them: debug lines "TX: … [Raw …]" / "RX: … [Raw …]" of the USB proxy.
+    private static readonly Regex TelegramLine = new(@": (TX|RX): (?!IGNORING).*\[Raw ([0-9A-F ]*)\]$");
 
     private readonly AudioSetup _audioSetup;
     private TMLserverControl? _control;
@@ -61,8 +66,12 @@ public sealed class Pc2Device : IDevice
             var control = new TMLserverControl(settings, SystemConfiguration);
             _control = control;
 
-            control.Telegram += (direction, bytes) =>
-                OnLog?.Invoke(new LogMessage(LogLevel.Debug, $"PC2 {direction} {Convert.ToHexString(bytes)}"));
+            control.Admin.PostOffice.USBproxy.SetDebug(true);
+            control.Admin.PostOffice.USBproxy.OnDebug += (_, line) =>
+            {
+                if (TelegramLine.Match(line) is { Success: true } m)
+                    OnLog?.Invoke(new LogMessage(LogLevel.Debug, $"PC2 {m.Groups[1].Value} {m.Groups[2].Value.Replace(" ", "")}"));
+            };
             control.Warning += (code, text) =>
                 OnLog?.Invoke(new LogMessage(LogLevel.Warning, $"PC2 warning {code}: {text}"));
             control.ThreadException += ex =>
