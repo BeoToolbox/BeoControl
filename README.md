@@ -234,7 +234,7 @@ Velopack auto-update does not apply to Android. Android updates need the normal 
 2. Move `BeoControl.app` to the Applications folder and open it.
 3. The app is not signed with an Apple developer certificate, so macOS blocks the first start: allow it in System Settings > Privacy & Security with "Open Anyway".
 
-There is no auto-update on macOS. To build it yourself you need Xcode 27.2 or later and `dotnet workload install maui-maccatalyst`:
+There is no auto-update on macOS. To build it yourself you need Xcode 27.3 or later and `dotnet workload install maui-maccatalyst`:
 
 ```bash
 dotnet build UI/BeoControlBlazor/BeoControlMaui -f net11.0-maccatalyst -r maccatalyst-arm64 -t:Run

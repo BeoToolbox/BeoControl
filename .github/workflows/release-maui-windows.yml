@@ -466,8 +466,8 @@ jobs:
     needs: [prepare-release, build-firmware]
     runs-on: xcode-27
     env:
-      # .NET 11 for Mac Catalyst needs Xcode 27.2
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      # .NET 11 for Mac Catalyst needs Xcode 27.3
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
       MAUI_DIR: UI/BeoControlBlazor/BeoControlMaui
     steps:
       - uses: actions/checkout@v4
