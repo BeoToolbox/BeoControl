@@ -25,6 +25,20 @@ namespace BeoControlMaui
                 if (args.TryGetWebMessageAsString() == "beocontrol:drag" && Window?.Handler?.PlatformView is Microsoft.UI.Xaml.Window native)
                     MainPage.StartMove(Dispatcher, WinRT.Interop.WindowNative.GetWindowHandle(native));
             };
+#elif MACCATALYST
+            // Red close dot posts 'close-setup': close this MAUI window
+            HostMessageHandler.Attach(e.WebView, message =>
+            {
+                if (message == "close-setup")
+                    Dispatcher.Dispatch(() =>
+                    {
+                        if (Window is { } window)
+                            Application.Current?.CloseWindow(window);
+                    });
+                // mouse down on the display or the nameplate
+                else if (message == "drag")
+                    BorderlessWindow.StartMove(Dispatcher, Window);
+            });
 #endif
         }
     }

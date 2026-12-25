@@ -17,7 +17,7 @@
 
     @* ── LED display (MCP 5500) ── *@
     @* Windows: dragging the display or the nameplate moves the borderless setup window *@
-    <div class="bo-display" onmousedown="if (event.button === 0 && window.chrome?.webview) window.chrome.webview.postMessage('beocontrol:drag')">
+    <div class="bo-display" onpointerdown="if (event.button === 0) window.webkit?.messageHandlers?.beocontrol?.postMessage('drag')" onmousedown="if (event.button === 0 && window.chrome?.webview) window.chrome.webview.postMessage('beocontrol:drag')">
         @* line 1: general info for all menus *@
         <div class="bo-display-row">
             <span class="led @StatusLedClass">@StatusLedText@if (IsConnecting)
@@ -59,7 +59,7 @@
     </div>
 
     @* ── Aluminium nameplate + menu strip (Beomaster 4500) ── *@
-    <div class="bo-nameplate" onmousedown="if (event.button === 0 && window.chrome?.webview) window.chrome.webview.postMessage('beocontrol:drag')"><span>BEOCONTROL SETUP PANEL</span></div>
+    <div class="bo-nameplate" onpointerdown="if (event.button === 0) window.webkit?.messageHandlers?.beocontrol?.postMessage('drag')" onmousedown="if (event.button === 0 && window.chrome?.webview) window.chrome.webview.postMessage('beocontrol:drag')"><span>BEOCONTROL SETUP PANEL</span></div>
     <nav class="bo-menu">
         @foreach (var m in Menus)
         {

@@ -47,6 +47,20 @@ namespace BeoControlMaui
                 else if (message?.StartsWith("beocontrol:shape:") == true && Window?.Handler?.PlatformView is Microsoft.UI.Xaml.Window shaped)
                     ApplyShape(WinRT.Interop.WindowNative.GetWindowHandle(shaped), message["beocontrol:shape:".Length..]);
             };
+#elif MACCATALYST
+            HostMessageHandler.Attach(e.WebView, message =>
+            {
+                if (message == "open-setup")
+                    Dispatcher.Dispatch(OpenSetupWindow);
+                // mouse down on the silver remote surface
+                else if (message == "drag")
+                    BorderlessWindow.StartMove(Dispatcher, Window);
+            });
+            // only the remote itself is visible, no page background around it
+            BackgroundColor = Colors.Transparent;
+            e.WebView.Opaque = false;
+            e.WebView.BackgroundColor = UIKit.UIColor.Clear;
+            e.WebView.ScrollView.BackgroundColor = UIKit.UIColor.Clear;
 #endif
         }
 
@@ -193,6 +207,35 @@ namespace BeoControlMaui
             if (x < work.X) x = main.Position.X + main.Size.Width;
             var y = Math.Clamp(main.Position.Y + main.Size.Height - setup.Size.Height, work.Y, work.Y + work.Height - setup.Size.Height);
             setup.Move(new Windows.Graphics.PointInt32(x, y));
+        }
+#endif
+
+#if MACCATALYST
+        private void OpenSetupWindow()
+        {
+            if (_setupWindow is not null)
+            {
+                Application.Current?.ActivateWindow(_setupWindow);
+                return;
+            }
+
+            // Mac Catalyst ignores Width/Height; equal minimum and maximum give the window its fixed size
+            _setupWindow = new Window(new SetupPage())
+            {
+                Title = "Setup",
+                MinimumWidth = 700, MaximumWidth = 700,
+                MinimumHeight = 460, MaximumHeight = 460,
+            };
+            // next to the remote, not on top of it
+            _setupWindow.Created += (_, _) => Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(200), () =>
+            {
+                if (_setupWindow is not null)
+                    BorderlessWindow.Apply(_setupWindow);
+                if (WindowPlacement.Scene(_setupWindow) is { } setup && WindowPlacement.Scene(Window) is { } remote)
+                    WindowPlacement.PlaceNextTo(setup, remote);
+            });
+            _setupWindow.Destroying += (_, _) => _setupWindow = null;
+            Application.Current?.OpenWindow(_setupWindow);
         }
 #endif
 

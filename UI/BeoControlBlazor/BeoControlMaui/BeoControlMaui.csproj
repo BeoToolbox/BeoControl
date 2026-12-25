@@ -28,6 +28,11 @@
 		</TargetFrameworks>
 	</PropertyGroup>
 
+	<!-- Am Mac (lokal und GitHub Actions): MacCatalyst -->
+	<PropertyGroup Condition="$([MSBuild]::IsOSPlatform('osx'))">
+		<TargetFrameworks>net11.0-maccatalyst</TargetFrameworks>
+	</PropertyGroup>
+
 	<!-- GitHub Actions: abhängig vom Agent -->
 	<PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true' and '$(RUNNER_OS)' == 'Windows'">
 		<TargetFrameworks>net11.0-windows10.0.19041.0</TargetFrameworks>
@@ -35,10 +40,6 @@
 
 	<PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true' and '$(RUNNER_OS)' == 'Linux'">
 		<TargetFrameworks>net11.0-android</TargetFrameworks>
-	</PropertyGroup>
-
-	<PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true' and '$(RUNNER_OS)' == 'macOS'">
-		<TargetFrameworks>net11.0-ios;net11.0-maccatalyst</TargetFrameworks>
 	</PropertyGroup>
 
 	<!-- Android-only build on any host (the CI APK job passes -p:BuildAndroid=true) -->
@@ -93,7 +94,7 @@
         <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
 
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
-        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">15.0</SupportedOSPlatformVersion>
+        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
         <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
@@ -201,7 +202,7 @@
       </EmbeddedResource>
     </ItemGroup>
 
-    <Target Name="RemoveLanguageFolders" AfterTargets="Publish;_PublishBuildAlternative">
+    <Target Name="RemoveLanguageFolders" AfterTargets="Publish;_PublishBuildAlternative" Condition="'$(OS)' == 'Windows_NT'">
         <Exec Command="powershell -NoProfile -Command &quot;Get-ChildItem '$(PublishDir)' -Directory | Where-Object { $_.Name -match '^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$' -and $_.Name -notin @('en-US','en-us') } | Remove-Item -Recurse -Force&quot;" />
     </Target>
 
