@@ -181,6 +181,7 @@ The repository includes a GitHub Actions workflow at `.github/workflows/release-
 - BeoControlWebKit publishes Velopack packages for `linux-x64` and `linux-arm64`, each in `self-contained` and `framework-dependent` variants.
 - Windows installer assets are uploaded as `BeoControl-<runtime>-<package-mode>-Setup.exe`.
 - Linux AppImages are uploaded as `BeoControl-<runtime>-<package-mode>.AppImage`.
+- The Mac app is uploaded as `BeoControl-macos-universal.zip`.
 - Velopack update feed files (`.nupkg`, `releases.*.json`, `assets.*.json`) are published to GitHub Pages under `/updates`.
 
 The workflow creates the GitHub release automatically if it does not already exist.
@@ -227,9 +228,21 @@ Android installation remains a manual distribution scenario:
 
 Velopack auto-update does not apply to Android. Android updates need the normal Android distribution path, such as Play Store updates, managed device deployment, or installing a newer APK manually. A stable signing key is required if newer APKs should install as upgrades over older ones.
 
-### iOS / MacCatalyst
+### macOS (MAUI)
 
-The MAUI project also contains iOS and MacCatalyst targets, but this repository does not currently publish installable release assets for those platforms.
+1. Download `BeoControl-macos-universal.zip` (Apple silicon and Intel, macOS 14 or later) from the GitHub release and unzip it.
+2. Move `BeoControl.app` to the Applications folder and open it.
+3. The app is not signed with an Apple developer certificate, so macOS blocks the first start: allow it in System Settings > Privacy & Security with "Open Anyway".
+
+There is no auto-update on macOS. To build it yourself you need Xcode 27.2 or later and `dotnet workload install maui-maccatalyst`:
+
+```bash
+dotnet build UI/BeoControlBlazor/BeoControlMaui -f net11.0-maccatalyst -r maccatalyst-arm64 -t:Run
+```
+
+### iOS
+
+The MAUI project also contains an iOS target, but this repository does not currently publish an installable release asset for it.
 
 ### Run PC2 Example
 

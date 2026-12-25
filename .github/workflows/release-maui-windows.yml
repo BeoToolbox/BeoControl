@@ -461,6 +461,71 @@ jobs:
             gh release upload '${{ needs.prepare-release.outputs.release_tag }}' $_.FullName --clobber
           }
 
+  publish-mac-app:
+    name: Publish Mac app
+    needs: [prepare-release, build-firmware]
+    runs-on: xcode-27
+    env:
+      # .NET 11 for Mac Catalyst needs Xcode 27.2
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      MAUI_DIR: UI/BeoControlBlazor/BeoControlMaui
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Install MAUI Mac Catalyst workload
+        run: dotnet workload install maui-maccatalyst
+
+      # Universal app (arm64 + x64), ad-hoc signed: no Apple developer account. Without the App Store
+      # sandbox (Entitlements.plist), it would block the serial port.
+      - name: Publish MAUI Mac app
+        shell: bash
+        run: |
+          dotnet publish "$MAUI_DIR/BeoControlMaui.csproj" \
+            -c "$CONFIGURATION" \
+            -f net11.0-maccatalyst \
+            -p:Version='${{ needs.prepare-release.outputs.release_version }}' \
+            -p:CreatePackage=false \
+            -p:MtouchLink=None \
+            -p:PublishReadyToRun=false \
+            -p:CodesignEntitlements=Platforms/MacCatalyst/Entitlements.Debug.plist
+
+      - name: Download firmware
+        uses: actions/download-artifact@v4
+        with:
+          name: firmware
+          path: ${{ runner.temp }}/firmware
+
+      - name: Bundle firmware and zip the app
+        shell: bash
+        run: |
+          app="$MAUI_DIR/bin/$CONFIGURATION/net11.0-maccatalyst/BeoControl.app"
+          mkdir -p "$app/Contents/MonoBundle/Firmware" "$RUNNER_TEMP/releases/mac"
+          cp "$RUNNER_TEMP"/firmware/*.bin "$app/Contents/MonoBundle/Firmware/"
+          # the added files invalidate the signature
+          codesign --force --sign - --preserve-metadata=entitlements "$app"
+          codesign --verify --deep --strict "$app"
+          ditto -c -k --keepParent "$app" "$RUNNER_TEMP/releases/mac/BeoControl-macos-universal.zip"
+
+      - name: Upload Mac app workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-app
+          path: ${{ runner.temp }}/releases/mac/*.zip
+          if-no-files-found: error
+
+      - name: Upload Mac app to GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload '${{ needs.prepare-release.outputs.release_tag }}' "$RUNNER_TEMP"/releases/mac/*.zip --clobber
+
   build-pages-feed:
     name: Build Pages feed
     needs:
